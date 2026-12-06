@@ -115,8 +115,11 @@ personal data into custom metadata unless their own purpose requires it.
 * SDK identity APIs accept only opaque identifiers (`userId`, `accountId`, `tenantId`, `anonymousId`). There is no
   SDK API for email address, name, phone or other profile attributes, and none will be added.
 * Plaintext email/name is not needed to count affected users/accounts. Applications should pass a stable opaque
-  internal ID. If an identity value is e-mail-shaped, the SDK still sends it unchanged (rewriting it would merge
-  all such users into one) and emits a debug-only diagnostic warning that does not contain the value.
+  internal ID. An explicitly supplied e-mail-shaped identity value passes through unchanged to preserve distinct
+  identity cardinality; the SDK does not pseudonymize it.
+* The JavaScript SDK emits a value-free debug diagnostic warning for an e-mail-shaped identity value. SDKs without
+  a suitable diagnostic logging mechanism, including the current .NET SDK, do not emit this warning. The warning is
+  advisory and must never expose the identity value. It does not change or weaken mandatory payload protections.
 * The SDK does **not** hash or pseudonymize identity. ADR-0006 pseudonymization is a server-side, project-scoped,
   keyed HMAC whose root key never leaves the backend; an SDK-side hash would be a second, unkeyed algorithm and is
   prohibited. Until #718 activates the ADR-0006 writer, the backend persists the received identity values as
